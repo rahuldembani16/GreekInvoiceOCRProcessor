@@ -1,0 +1,46 @@
+version: '3.3'
+
+services:
+  # Service for your FastAPI application
+  pdf-processor:
+    build: .
+    ports:
+      - "5001:5001"
+    # --- MODIFIED: Load environment variables from .env file ---
+    env_file:
+      - ./.env 
+    # -----------------------------------------------------------
+    
+    # Ensures the 'mongodb' service starts before 'pdf-processor'
+    depends_on:
+      - mongodb
+    
+    # To restart the container automatically if it crashes
+    restart: unless-stopped
+    
+    # Optional: Increase logging detail (useful for debugging)
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Service for MongoDB database
+  mongodb:
+    image: mongo:latest # Use the latest MongoDB image, or a specific version like 'mongo:6.0'
+    ports:
+      - "27017:27017" # Optional: Map MongoDB's port to your host if you want to access it directly (e.g., with MongoDB Compass)
+    volumes:
+      - db_data:/data/db # Persist MongoDB data to a named volume on the host
+    
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "${MONGO_USERNAME}" # Use the username from .env
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_PASSWORD}" # Use the password from .env
+    # -------------------------------------------------------------------------
+    
+    restart: unless-stopped # Automatically restart if it crashes
+
+# Define the named volume for MongoDB data persistence
+volumes:
+  db_data:

@@ -1,0 +1,11 @@
+fastapi
+pydantic
+requests
+Pillow
+pytesseract
+pdf2image
+opencv-python
+numpy
+PyPDF2
+uvicorn
+pymongo
